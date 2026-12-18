@@ -1,0 +1,84 @@
+name: Invite code board
+
+# Jab koi website se code submit karta hai to ek GitHub Issue banta hai
+# jiska title "[CODE] XXXXXX" hota hai. Ye workflow use validate karke
+# codes.json me jod deta hai (website wahi padhti hai), issue band kar
+# deta hai. Issue par "remove" comment aane se code hat jata hai.
+# Roz ek baar 24 ghante se purane code saaf bhi ho jate hain
+# (website waise bhi 24 ghante se purane code nahi dikhati).
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: code-board
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Code jodo / hatao / saaf karo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+        run: |
+          set -euo pipefail
+          now_ms=$(( $(date +%s) * 1000 ))
+          day_ms=86400000
+
+          # 24 ghante se purane code hamesha saaf karo
+          jq --argjson now "$now_ms" --argjson day "$day_ms" \
+            '[.[] | select($now - .ts < $day)]' codes.json > codes.tmp
+          mv codes.tmp codes.json
+
+          if [ "$EVENT" = "issues" ]; then
+            code=$(printf '%s' "$ISSUE_TITLE" | sed -n 's/^\[CODE\] *\([A-Za-z0-9]\{6\}\) *$/\1/p' | tr '[:lower:]' '[:upper:]')
+            if [ -z "$code" ]; then
+              echo "Title me sahi code nahi mila, kuch nahi kiya."
+              exit 0
+            fi
+            if jq -e --arg c "$code" 'any(.[]; .code == $c)' codes.json > /dev/null; then
+              gh issue comment "$ISSUE_NUMBER" --body "Ye code **$code** pehle se list me live hai, isliye dobara nahi joda. Dhanyavaad! 🙏"
+            else
+              jq --arg c "$code" --argjson ts "$now_ms" --argjson issue "$ISSUE_NUMBER" \
+                '. + [{code: $c, ts: $ts, issue: $issue}]' codes.json > codes.tmp
+              mv codes.tmp codes.json
+              gh issue comment "$ISSUE_NUMBER" --body "Dhanyavaad! 🙏 Tumhara code **$code** website par live ho gaya hai aur 24 ghante tak dikhega. Code khatam ho jaye to isi page par comment me \`remove\` likh dena, code hat jayega."
+            fi
+            gh issue close "$ISSUE_NUMBER" --reason completed
+          fi
+
+          if [ "$EVENT" = "issue_comment" ]; then
+            word=$(printf '%s' "$COMMENT_BODY" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+            if [ "$word" = "remove" ] && [ "$COMMENT_AUTHOR" = "$ISSUE_AUTHOR" ]; then
+              jq --argjson issue "$ISSUE_NUMBER" '[.[] | select(.issue != $issue)]' codes.json > codes.tmp
+              mv codes.tmp codes.json
+              gh issue comment "$ISSUE_NUMBER" --body "Code list se hata diya gaya hai. ✅"
+            fi
+          fi
+
+          if ! git diff --quiet codes.json; then
+            git config user.name "code-board-bot"
+            git config user.email "actions@github.com"
+            git add codes.json
+            git commit -m "Invite code board update"
+            git push
+          else
+            echo "codes.json me koi badlav nahi."
+          fi

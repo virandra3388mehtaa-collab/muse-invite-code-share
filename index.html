@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Muse Invite Code Share — कोड शेयर करो, कोड लो | Free Muse Invite Codes</title>
-<meta name="description" content="Muse invite code free me share karo aur community ke diye hue invite code lo. Har code 24 ghante tak dikhta hai, click karte hi copy ho jata hai.">
+<meta name="description" content="Muse invite code free me share karo aur community ke diye hue invite code lo. Har code tab tak dikhta hai jab tak 30/30 claim na ho jayein, click karte hi copy ho jata hai.">
 <meta name="robots" content="index, follow">
 <meta property="og:title" content="Muse Invite Code Share — कोड शेयर करो, कोड लो">
-<meta property="og:description" content="Community ke share kiye Muse invite codes, bilkul free. Har code 24 ghante ke liye live rehta hai.">
+<meta property="og:description" content="Community ke share kiye Muse invite codes, bilkul free. Har code tab tak live rehta hai jab tak 30/30 claim na ho jayein.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✳️</text></svg>">
 <style>
@@ -93,7 +93,7 @@
     <div class="ticks">
       <span><b>✓</b> बिल्कुल Free</span>
       <span><b>✓</b> Click karte hi Copy</span>
-      <span><b>✓</b> Har code 24 ghante live</span>
+      <span><b>✓</b> Code 30/30 claim tak live</span>
     </div>
   </div>
 
@@ -104,14 +104,14 @@
       <p>Code jis order me aata hai, usi order me dikhta hai. Koi line todna nahi, sabke saath barabar.</p>
     </div>
     <div class="feature">
-      <div class="num">24h</div>
+      <div class="num">30/30</div>
       <h3>Har code ka apna time</h3>
-      <p>Code daalne ke 24 ghante baad woh apne aap hat jata hai, taaki list hamesha fresh rahe.</p>
+      <p>Code tab tak board par rehta hai jab tak uske 30/30 claim poore na ho jayein.</p>
     </div>
     <div class="feature">
       <div class="num">↗</div>
       <h3>Copy karke jaldi redeem karo</h3>
-      <p>24 ghante sirf yahan dikhne ka time hai. Code ki asal validity Muse ke official rule se chalti hai.</p>
+      <p>Code yahan tab tak dikhega jab tak 30/30 claim na ho jayein. Code ki asal validity Muse ke official rule se chalti hai.</p>
     </div>
   </div>
 
@@ -131,7 +131,7 @@
   <section>
     <div class="submit-box">
       <h2>अपना Code Share करो 🎁</h2>
-      <p>Tumhara code 24 ghante tak yahan sabko dikhega. Code daalo, button dabao — GitHub par ek page khulega, wahan bas <strong>Submit</strong> dabana hai. Code 1–2 minute me yahan live ho jayega.</p>
+      <p>Tumhara code yahan tab tak sabko dikhega jab tak 30/30 claim na ho jayein. Code daalo, button dabao — GitHub par ek page khulega, wahan bas <strong>Submit</strong> dabana hai. Code 1–2 minute me yahan live ho jayega.</p>
       <div class="submit-row">
         <input id="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" aria-label="Apna 6 akshar ka invite code">
         <button class="btn" id="submit-btn">Code Share Karo →</button>
@@ -165,8 +165,8 @@
   <section>
     <div class="sec-head"><h2>कुछ सवाल</h2></div>
     <details>
-      <summary>Yahan ka 24 ghante aur official 48 ghante me kya farak hai?</summary>
-      <p>24 ghante is website par code dikhne ka time hai, jo code daalte hi shuru ho jata hai. 48 ghante Muse ka official niyam hai — naye user ko join karne ke 48 ghante ke andar code redeem karna hota hai. Dono alag-alag hain, isliye code copy karke jaldi redeem karo.</p>
+      <summary>Code yahan kab tak dikhega?</summary>
+      <p>Code is website par tab tak dikhega jab tak uske 30/30 claim poore na ho jayein. 48 ghante Muse ka official niyam hai — naye user ko join karne ke 48 ghante ke andar code redeem karna hota hai. Dono alag-alag hain, isliye code copy karke jaldi redeem karo.</p>
     </details>
     <details>
       <summary>Code copy karne se woh khatam ho jata hai kya?</summary>
@@ -174,7 +174,7 @@
     </details>
     <details>
       <summary>Mera code khatam ho gaya, use kaise hataun?</summary>
-      <p>Jis GitHub page se tumne code submit kiya tha, wahan jaakar comment me sirf <strong>remove</strong> likh do — code list se hat jayega. Warna 24 ghante poore hote hi woh apne aap hat jata hai.</p>
+      <p>Jis GitHub page se tumne code submit kiya tha, wahan jaakar comment me sirf <strong>remove</strong> likh do — code list se hat jayega. Warna code 30/30 claim tak hote hi woh apne aap hat jata hai.</p>
     </details>
     <details>
       <summary>Kya ye Muse ki official website hai?</summary>
@@ -208,17 +208,12 @@
   }
 
   function timeLeft(ts){
-    var ms = ts + DAY - Date.now();
-    if (ms <= 0) return null;
-    var h = Math.floor(ms / 3600000);
-    var m = Math.floor((ms % 3600000) / 60000);
-    if (h > 0) return h + " ghante " + m + " minute bache";
-    return m + " minute bache";
+    return "30/30 claim tak live";
   }
 
   function render(list){
     var now = Date.now();
-    var live = list.filter(function(c){ return c && c.code && (now - c.ts) < DAY; })
+    var live = list.filter(function(c){ return c && c.code; })
                    .sort(function(a,b){ return a.ts - b.ts; });
     codesEl.innerHTML = "";
     emptyEl.style.display = live.length ? "none" : "block";
@@ -283,7 +278,7 @@
     }
     var title = "[CODE] " + code;
     var body = "Mera Muse invite code share kar raha hoon: **" + code + "**\n\n" +
-               "Ye code website par 24 ghante tak dikhega. Code khatam ho jaye to isi page par comment me `remove` likh dunga.";
+               "Ye code website par tab tak dikhega jab tak 30/30 claim na ho jayein. Code khatam ho jaye to isi page par comment me `remove` likh dunga.";
     var url = "https://github.com/" + REPO + "/issues/new?title=" +
               encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
     window.open(url, "_blank");

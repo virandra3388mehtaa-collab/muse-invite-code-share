@@ -4,8 +4,8 @@ name: Invite code board
 # jiska title "[CODE] XXXXXX" hota hai. Ye workflow use validate karke
 # codes.json me jod deta hai (website wahi padhti hai), issue band kar
 # deta hai. Issue par "remove" comment aane se code hat jata hai.
-# Roz ek baar 24 ghante se purane code saaf bhi ho jate hain
-# (website waise bhi 24 ghante se purane code nahi dikhati).
+# Code board par tab tak rehta hai jab tak uske 30/30 claim na ho jayein
+# ya dene wala khud remove na kare (Rajan, 20 Dec 2026).
 
 on:
   issues:
@@ -42,10 +42,6 @@ jobs:
           now_ms=$(( $(date +%s) * 1000 ))
           day_ms=86400000
 
-          # 24 ghante se purane code hamesha saaf karo
-          jq --argjson now "$now_ms" --argjson day "$day_ms" \
-            '[.[] | select($now - .ts < $day)]' codes.json > codes.tmp
-          mv codes.tmp codes.json
 
           if [ "$EVENT" = "issues" ]; then
             code=$(printf '%s' "$ISSUE_TITLE" | sed -n 's/^\[CODE\] *\([A-Za-z0-9]\{6\}\) *$/\1/p' | tr '[:lower:]' '[:upper:]')
@@ -59,7 +55,7 @@ jobs:
               jq --arg c "$code" --argjson ts "$now_ms" --argjson issue "$ISSUE_NUMBER" \
                 '. + [{code: $c, ts: $ts, issue: $issue}]' codes.json > codes.tmp
               mv codes.tmp codes.json
-              gh issue comment "$ISSUE_NUMBER" --body "Dhanyavaad! 🙏 Tumhara code **$code** website par live ho gaya hai aur 24 ghante tak dikhega. Code khatam ho jaye to isi page par comment me \`remove\` likh dena, code hat jayega."
+              gh issue comment "$ISSUE_NUMBER" --body "Dhanyavaad! 🙏 Tumhara code **$code** website par live ho gaya hai aur tab tak dikhega jab tak 30/30 claim na ho jayein. Code khatam ho jaye to isi page par comment me \`remove\` likh dena, code hat jayega."
             fi
             gh issue close "$ISSUE_NUMBER" --reason completed
           fi
